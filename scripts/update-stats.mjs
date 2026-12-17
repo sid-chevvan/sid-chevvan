@@ -20,6 +20,58 @@ const HEADERS = {
   Accept: "application/vnd.github+json",
 };
 
+const FEATURED_PROJECTS = [
+  {
+    name: "IEXDevs",
+    url: "https://iexdevs.com",
+    orgAggregate: "IEXDevs",
+    description:
+      "UT Austin student dev org shipping 4 live web apps, 3 Chrome extensions, and an npm package.",
+  },
+  {
+    name: "bIDA",
+    url: "https://bida.iexdevs.com",
+    repo: "IEXDevs/bIDA",
+    description:
+      "Degree audit and 4-year planner for UT Austin + Chrome extension (**500+ installs**, 49k courses, 255k grade distributions).",
+  },
+  {
+    name: "UTMAX",
+    url: "https://utmax.tech",
+    repo: "IEXDevs/UTMAX",
+    description:
+      "Conflict-free UT schedule builder, Chrome extension (**1,000+ installs**), and `@iexdevs/utmax-mcp`.",
+  },
+  {
+    name: "UTMap",
+    url: "https://utmap.app",
+    repo: "IEXDevs/UTMap",
+    description:
+      "2D/3D UT Austin campus map with live 15s bus tracking across 173 buildings and 2,324 stops.",
+  },
+  {
+    name: "BetterQuest",
+    url: "https://betterquest.iexdevs.com",
+    repo: "IEXDevs/BetterQuest",
+    description:
+      "Read-only Chrome extension (**1,000+ installs**) and dashboard for UT Quest homework with calendar feeds.",
+  },
+  {
+    name: "Astronom",
+    url: "https://astronom.tech",
+    repo: "IEXDevs/HACKTX26",
+    description:
+      "Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2, HackTX 2026.",
+  },
+  {
+    name: "Maelstrom",
+    url: "https://devpost.com/software/maelstrom",
+    repo: "IEXDevs/maelstrom",
+    description:
+      "Budget-aware Solana AI agent platform with permissioned USDC spend and voice workflows (UBC 2026).",
+  },
+];
+
 async function graphql(query, variables = {}) {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
@@ -60,6 +112,7 @@ function fmtInt(n) {
 function fmtCompact(n) {
   if (n >= 10_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 100_000) return `${Math.round(n / 1_000)}k`;
   if (n >= 10_000) return `${(n / 1_000).toFixed(1)}k`;
   return fmtInt(n);
 }
@@ -110,7 +163,6 @@ function computeStreaks(allDays) {
     }
   }
 
-  // Current streak: walk backwards from today (allowing today to be 0 if yesterday > 0)
   const todayIso = new Date().toISOString().slice(0, 10);
   const upToToday = sorted.filter((d) => d.date <= todayIso);
   let idx = upToToday.length - 1;
@@ -292,6 +344,7 @@ async function collectStats() {
   let linesAdded = 0;
   let linesDeleted = 0;
   let contributorCommits = 0;
+  const perRepo = new Map();
 
   const repoNames = repos.map((r) => r.nameWithOwner);
   await Promise.all(
@@ -299,18 +352,40 @@ async function collectStats() {
       const contributors = await fetchJsonWithRetry(
         `https://api.github.com/repos/${fullName}/stats/contributors`
       );
-      if (!Array.isArray(contributors)) return;
-      for (const entry of contributors) {
-        if (entry.author?.login?.toLowerCase() === USERNAME.toLowerCase()) {
-          contributorCommits += entry.total || 0;
-          for (const week of entry.weeks || []) {
-            linesAdded += week.a || 0;
-            linesDeleted += week.d || 0;
+      let repoCommits = 0;
+      let repoAdded = 0;
+      let repoDeleted = 0;
+      if (Array.isArray(contributors)) {
+        for (const entry of contributors) {
+          if (entry.author?.login?.toLowerCase() === USERNAME.toLowerCase()) {
+            repoCommits += entry.total || 0;
+            for (const week of entry.weeks || []) {
+              repoAdded += week.a || 0;
+              repoDeleted += week.d || 0;
+            }
           }
         }
       }
+      contributorCommits += repoCommits;
+      linesAdded += repoAdded;
+      linesDeleted += repoDeleted;
+      perRepo.set(fullName, { commits: repoCommits, added: repoAdded, deleted: repoDeleted, prs: 0 });
     })
   );
+
+  // Fetch PR counts for featured repos + IEXDevs org repos
+  const prTargets = repoNames.filter(
+    (name) =>
+      name.startsWith("IEXDevs/") || FEATURED_PROJECTS.some((p) => p.repo === name)
+  );
+  for (const fullName of prTargets) {
+    const data = await fetchJsonWithRetry(
+      `https://api.github.com/search/issues?q=${encodeURIComponent(`repo:${fullName} is:pr author:${USERNAME}`)}`
+    );
+    const entry = perRepo.get(fullName) || { commits: 0, added: 0, deleted: 0, prs: 0 };
+    entry.prs = data?.total_count ?? 0;
+    perRepo.set(fullName, entry);
+  }
 
   const sortedLangs = [...langMap.values()]
     .sort((a, b) => b.size - a.size)
@@ -328,6 +403,7 @@ async function collectStats() {
     totalRepos: repos.length,
     linesAdded,
     linesDeleted,
+    perRepo,
     streaks,
     monthlySeries,
     languages: sortedLangs.map((l) => ({
@@ -336,6 +412,57 @@ async function collectStats() {
     })),
     updatedAt: new Date().toISOString().slice(0, 10),
   };
+}
+
+function renderProjectsTable(perRepo) {
+  const rows = [
+    "| Project | Description | Contributions |",
+    "| :--- | :--- | :--- |",
+  ];
+
+  for (const proj of FEATURED_PROJECTS) {
+    let added = 0;
+    let prs = 0;
+    let commits = 0;
+    if (proj.orgAggregate) {
+      for (const [name, stats] of perRepo.entries()) {
+        if (name.startsWith(`${proj.orgAggregate}/`)) {
+          added += stats.added;
+          prs += stats.prs;
+          commits += stats.commits;
+        }
+      }
+    } else if (proj.repo && perRepo.has(proj.repo)) {
+      const stats = perRepo.get(proj.repo);
+      added = stats.added;
+      prs = stats.prs;
+      commits = stats.commits;
+    }
+    const statCell = `\`${fmtCompact(added)} lines // ${fmtInt(prs)} PRs // ${fmtInt(commits)} commits\``;
+    rows.push(`| **[${proj.name}](${proj.url})** | ${proj.description} | ${statCell} |`);
+  }
+
+  return rows.join("\n");
+}
+
+function updateReadmeProjects(perRepo) {
+  const readmePath = path.resolve(process.cwd(), "README.md");
+  if (!fs.existsSync(readmePath)) return;
+  const content = fs.readFileSync(readmePath, "utf8");
+  const startTag = "<!-- PROJECTS:START -->";
+  const endTag = "<!-- PROJECTS:END -->";
+  const startIdx = content.indexOf(startTag);
+  const endIdx = content.indexOf(endTag);
+  if (startIdx === -1 || endIdx === -1) return;
+
+  const table = renderProjectsTable(perRepo);
+  const updated =
+    content.slice(0, startIdx + startTag.length) +
+    "\n" +
+    table +
+    "\n" +
+    content.slice(endIdx);
+  fs.writeFileSync(readmePath, updated, "utf8");
 }
 
 function renderStatsSvg(s) {
@@ -446,19 +573,16 @@ function renderStreakSvg(s) {
   <line x1="149" y1="30" x2="149" y2="184" stroke="#21262d" stroke-width="1"/>
   <line x1="299" y1="30" x2="299" y2="184" stroke="#21262d" stroke-width="1"/>
 
-  <!-- Left: Total Contributions -->
   <text x="74.5" y="96" font-size="28" font-weight="700" fill="#f8fafc" text-anchor="middle">${esc(fmtInt(s.totalContributions))}</text>
   <text x="74.5" y="124" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="middle">Total Contributions</text>
   <text x="74.5" y="146" font-size="10.5" fill="#94a3b8" text-anchor="middle">${esc(sinceLabel)}</text>
 
-  <!-- Center: Current Streak -->
   <circle cx="224" cy="84" r="38" stroke="#1e293b" stroke-width="5" fill="#161b22"/>
   <circle cx="224" cy="84" r="38" stroke="url(#ring-grad)" stroke-width="5" stroke-linecap="round" fill="none"/>
   <text x="224" y="94" font-size="28" font-weight="800" fill="#f8fafc" text-anchor="middle">${esc(String(currentStreak))}</text>
   <text x="224" y="146" font-size="12.5" font-weight="700" fill="#a78bfa" text-anchor="middle">Current Streak</text>
   <text x="224" y="166" font-size="10.5" fill="#94a3b8" text-anchor="middle">${esc(currentRange)}</text>
 
-  <!-- Right: Longest Streak -->
   <text x="373.5" y="96" font-size="28" font-weight="700" fill="#f8fafc" text-anchor="middle">${esc(String(longestStreak))}</text>
   <text x="373.5" y="124" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="middle">Longest Streak</text>
   <text x="373.5" y="146" font-size="10.5" fill="#94a3b8" text-anchor="middle">${esc(longestRange)}</text>
@@ -558,15 +682,14 @@ function renderActivitySvg(s) {
 
 async function main() {
   const stats = await collectStats();
-  console.log("Collected stats:", JSON.stringify(stats, null, 2));
-
   const outDir = path.resolve(process.cwd(), "assets");
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "stats.svg"), renderStatsSvg(stats), "utf8");
   fs.writeFileSync(path.join(outDir, "languages.svg"), renderLanguagesSvg(stats), "utf8");
   fs.writeFileSync(path.join(outDir, "streak.svg"), renderStreakSvg(stats), "utf8");
   fs.writeFileSync(path.join(outDir, "activity.svg"), renderActivitySvg(stats), "utf8");
-  console.log("Wrote assets/stats.svg, assets/languages.svg, assets/streak.svg, and assets/activity.svg");
+  updateReadmeProjects(stats.perRepo);
+  console.log("Updated SVGs and README.md projects table.");
 }
 
 main().catch((err) => {
