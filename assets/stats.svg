@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="214" viewBox="0 0 448 214" fill="none">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  </style>
+  <rect x="0.5" y="0.5" width="447" height="213" rx="6" fill="#0d1117" stroke="#30363d"/>
+  <text x="20" y="32" font-size="14" font-weight="700" fill="#f8fafc" letter-spacing="0.2">GitHub Engineering Stats</text>
+  <text x="428" y="32" font-size="10.5" fill="#94a3b8" text-anchor="end">Updated 2026-12-17</text>
+  <g transform="translate(20, 54)">
+    <rect width="128" height="64" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="0" y="10" width="3" height="44" rx="1.5" fill="#818cf8"/>
+    <text x="12" y="21" font-size="10.5" font-weight="600" fill="#cbd5e1">Contributions</text>
+    <text x="12" y="42" font-size="18" font-weight="700" fill="#f8fafc">2,452</text>
+    <text x="12" y="56" font-size="9.5" fill="#94a3b8">all-time calendar</text>
+  </g>
+  <g transform="translate(160, 54)">
+    <rect width="128" height="64" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="0" y="10" width="3" height="44" rx="1.5" fill="#34d399"/>
+    <text x="12" y="21" font-size="10.5" font-weight="600" fill="#cbd5e1">Lines Added</text>
+    <text x="12" y="42" font-size="18" font-weight="700" fill="#f8fafc">+10.00M</text>
+    <text x="12" y="56" font-size="9.5" fill="#94a3b8">-4.93M removed</text>
+  </g>
+  <g transform="translate(300, 54)">
+    <rect width="128" height="64" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="0" y="10" width="3" height="44" rx="1.5" fill="#60a5fa"/>
+    <text x="12" y="21" font-size="10.5" font-weight="600" fill="#cbd5e1">Commits</text>
+    <text x="12" y="42" font-size="18" font-weight="700" fill="#f8fafc">2,425</text>
+    <text x="12" y="56" font-size="9.5" fill="#94a3b8">personal + org repos</text>
+  </g>
+  <g transform="translate(20, 130)">
+    <rect width="128" height="64" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="0" y="10" width="3" height="44" rx="1.5" fill="#c084fc"/>
+    <text x="12" y="21" font-size="10.5" font-weight="600" fill="#cbd5e1">Pull Requests</text>
+    <text x="12" y="42" font-size="18" font-weight="700" fill="#f8fafc">350</text>
+    <text x="12" y="56" font-size="9.5" fill="#94a3b8">371 total opened</text>
+  </g>
+  <g transform="translate(160, 130)">
+    <rect width="128" height="64" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="0" y="10" width="3" height="44" rx="1.5" fill="#fbbf24"/>
+    <text x="12" y="21" font-size="10.5" font-weight="600" fill="#cbd5e1">Stars Earned</text>
+    <text x="12" y="42" font-size="18" font-weight="700" fill="#f8fafc">10</text>
+    <text x="12" y="56" font-size="9.5" fill="#94a3b8">across 19 repos</text>
+  </g>
+  <g transform="translate(300, 130)">
+    <rect width="128" height="64" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="0" y="10" width="3" height="44" rx="1.5" fill="#f472b6"/>
+    <text x="12" y="21" font-size="10.5" font-weight="600" fill="#cbd5e1">Issues &amp; Reviews</text>
+    <text x="12" y="42" font-size="18" font-weight="700" fill="#f8fafc">80</text>
+    <text x="12" y="56" font-size="9.5" fill="#94a3b8">75 issues / 5 reviews</text>
+  </g>
+</svg>
