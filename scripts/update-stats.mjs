@@ -82,6 +82,17 @@ async function collectStats() {
         pullRequests { totalCount }
         mergedPRs: pullRequests(states: MERGED) { totalCount }
         issues { totalCount }
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+              }
+            }
+          }
+        }
         repositories(
           first: 100
           ownerAffiliations: [OWNER, ORGANIZATION_MEMBER, COLLABORATOR]
@@ -134,6 +145,19 @@ async function collectStats() {
     totalCommits += c.totalCommitContributions + c.restrictedContributionsCount;
     totalReviews += c.totalPullRequestReviewContributions;
   }
+
+  // Monthly buckets for last 12 months
+  const monthBuckets = new Map();
+  for (const week of viewer.contributionsCollection.contributionCalendar.weeks) {
+    for (const day of week.contributionDays) {
+      const ym = day.date.slice(0, 7); // YYYY-MM
+      monthBuckets.set(ym, (monthBuckets.get(ym) || 0) + day.contributionCount);
+    }
+  }
+  const monthlySeries = [...monthBuckets.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-12)
+    .map(([ym, count]) => ({ ym, count }));
 
   const repoMap = new Map();
   for (const r of viewer.repositories.nodes) {
@@ -226,6 +250,7 @@ async function collectStats() {
     totalRepos: repos.length,
     linesAdded,
     linesDeleted,
+    monthlySeries,
     languages: sortedLangs.map((l) => ({
       ...l,
       pct: totalLangBytes > 0 ? (l.size / totalLangBytes) * 100 : 0,
@@ -238,7 +263,7 @@ function renderStatsSvg(s) {
   const cards = [
     { label: "Contributions", value: fmtInt(s.totalContributions), sub: "all-time calendar", accent: "#818cf8" },
     { label: "Lines Added", value: `+${fmtCompact(s.linesAdded)}`, sub: `-${fmtCompact(s.linesDeleted)} removed`, accent: "#34d399" },
-    { label: "Commits", value: fmtInt(s.totalCommits), sub: "personal + org repos", accent: "#60a5fa" },
+    { label: "Commits", value: fmtInt(s.totalCommits), sub: "all repositories", accent: "#60a5fa" },
     { label: "Pull Requests", value: fmtInt(s.mergedPRs), sub: `${fmtInt(s.totalPRs)} total opened`, accent: "#c084fc" },
     { label: "Stars Earned", value: fmtInt(s.totalStars), sub: `across ${s.totalRepos} repos`, accent: "#fbbf24" },
     { label: "Issues & Reviews", value: fmtInt(s.totalIssues + s.totalReviews), sub: `${s.totalIssues} issues / ${s.totalReviews} reviews`, accent: "#f472b6" },
@@ -309,7 +334,6 @@ function renderLanguagesSvg(s) {
   </style>
   <rect x="0.5" y="0.5" width="447" height="213" rx="6" fill="#0d1117" stroke="#30363d"/>
   <text x="20" y="32" font-size="14" font-weight="700" fill="#f8fafc" letter-spacing="0.2">Top Languages</text>
-  <text x="428" y="32" font-size="10.5" fill="#94a3b8" text-anchor="end">Personal + IEXDevs</text>
   <defs>
     <clipPath id="lang-bar-clip">
       <rect x="0" y="0" width="${barWidth}" height="12" rx="4"/>
@@ -323,6 +347,96 @@ function renderLanguagesSvg(s) {
 `;
 }
 
+function renderActivitySvg(s) {
+  const data = s.monthlySeries || [];
+  const padL = 22;
+  const padR = 40;
+  const padT = 50;
+  const padB = 32;
+  const chartW = 448 - padL - padR;
+  const chartH = 214 - padT - padB;
+
+  const rawMax = Math.max(...data.map((d) => d.count), 10);
+  const step = rawMax <= 100 ? 25 : rawMax <= 400 ? 100 : 200;
+  const yMax = Math.ceil(rawMax / step) * step;
+
+  const pts = data.map((d, i) => {
+    const x = padL + (data.length > 1 ? (i / (data.length - 1)) * chartW : chartW / 2);
+    const y = padT + chartH - (d.count / yMax) * chartH;
+    return { x, y, ...d };
+  });
+
+  // Smooth monotone-ish cubic path
+  let lineD = "";
+  if (pts.length > 0) {
+    lineD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const cx = ((p0.x + p1.x) / 2).toFixed(1);
+      lineD += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+  }
+  const baseY = padT + chartH;
+  const areaD =
+    pts.length > 0
+      ? `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`
+      : "";
+
+  const ticks = 4;
+  const gridLines = [];
+  for (let i = 0; i <= ticks; i++) {
+    const val = Math.round((yMax / ticks) * i);
+    const y = padT + chartH - (i / ticks) * chartH;
+    gridLines.push(
+      `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + chartW}" y2="${y.toFixed(1)}" stroke="#21262d" stroke-width="1"/>` +
+        `<text x="${padL + chartW + 8}" y="${(y + 3.5).toFixed(1)}" font-size="9.5" fill="#94a3b8">${val}</text>`
+    );
+  }
+
+  const xLabels = pts
+    .filter((_, i) => i % 2 === 0 || i === pts.length - 1)
+    .map((p) => {
+      const [yy, mm] = p.ym.split("-");
+      return `<text x="${p.x.toFixed(1)}" y="${baseY + 17}" font-size="9.5" fill="#94a3b8" text-anchor="middle">${yy.slice(2)}/${mm}</text>`;
+    })
+    .join("");
+
+  const dots = pts
+    .filter((p) => p.count > 0)
+    .map(
+      (p) =>
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.8" fill="#0d1117" stroke="#38bdf8" stroke-width="1.8"/>`
+    )
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="448" height="214" viewBox="0 0 448 214" fill="none">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  </style>
+  <defs>
+    <linearGradient id="area-grad" x1="0" y1="${padT}" x2="0" y2="${baseY}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#6366f1" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="line-grad" x1="${padL}" y1="0" x2="${padL + chartW}" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="55%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="447" height="213" rx="6" fill="#0d1117" stroke="#30363d"/>
+  <text x="20" y="32" font-size="14" font-weight="700" fill="#f8fafc" letter-spacing="0.2">Contributions (Last 12 Months)</text>
+  ${gridLines.join("\n  ")}
+  <path d="${areaD}" fill="url(#area-grad)"/>
+  <path d="${lineD}" stroke="url(#line-grad)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  ${dots}
+  ${xLabels}
+</svg>
+`;
+}
+
 async function main() {
   const stats = await collectStats();
   console.log("Collected stats:", JSON.stringify(stats, null, 2));
@@ -331,7 +445,8 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "stats.svg"), renderStatsSvg(stats), "utf8");
   fs.writeFileSync(path.join(outDir, "languages.svg"), renderLanguagesSvg(stats), "utf8");
-  console.log("Wrote assets/stats.svg and assets/languages.svg");
+  fs.writeFileSync(path.join(outDir, "activity.svg"), renderActivitySvg(stats), "utf8");
+  console.log("Wrote assets/stats.svg, assets/languages.svg, and assets/activity.svg");
 }
 
 main().catch((err) => {

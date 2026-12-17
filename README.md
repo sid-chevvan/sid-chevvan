@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./assets/header.svg" alt="Sid Chevvan" width="100%" />
+# Sid Chevvan
 
-<br/>
+UT Austin '30 // Stats & Data Science // President @ [IEXDevs](https://iexdevs.com)
 
 <a href="https://sidchevvan.com"><img src="https://img.shields.io/badge/sidchevvan.com-161b22?style=flat-square&logo=aboutdotme&logoColor=f8fafc" alt="Website"/></a>
 <a href="https://iexdevs.com"><img src="https://img.shields.io/badge/IEXDevs-4f46e5?style=flat-square&logo=github&logoColor=ffffff" alt="IEXDevs"/></a>
@@ -21,8 +21,8 @@
 </div>
 
 <div align="center">
-  <img src="https://streak-stats.demolab.com?user=sid-chevvan&background=0D1117&border=30363D&stroke=30363D&ring=6366F1&fire=A78BFA&currStreakNum=F8FAFC&sideNums=F8FAFC&currStreakLabel=CBD5E1&sideLabels=CBD5E1&dates=94A3B8&border_radius=6" alt="GitHub Streak" width="49.2%" />
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=sid-chevvan&theme=github_dark" alt="Contribution Activity" width="49.2%" />
+  <img src="https://streak-stats.demolab.com?user=sid-chevvan&background=0D1117&border=30363D&stroke=30363D&ring=6366F1&fire=A78BFA&currStreakNum=F8FAFC&sideNums=F8FAFC&currStreakLabel=CBD5E1&sideLabels=CBD5E1&dates=94A3B8&border_radius=6&card_width=448&card_height=214" alt="GitHub Streak" width="49.2%" />
+  <img src="./assets/activity.svg" alt="Contributions (Last 12 Months)" width="49.2%" />
 </div>
 
 <br/>
@@ -33,6 +33,14 @@
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sid-chevvan/sid-chevvan/output/snake-light.svg" />
     <img alt="Contribution snake" src="https://raw.githubusercontent.com/sid-chevvan/sid-chevvan/output/snake-dark.svg" width="100%" />
   </picture>
+</div>
+
+<br/>
+
+<div align="center">
+  <a href="https://iexdevs.com">
+    <img src="./assets/iexdevs-banner.png" alt="IEXDevs" width="100%" />
+  </a>
 </div>
 
 <br/>
