@@ -26,21 +26,21 @@ const FEATURED_PROJECTS = [
     url: "https://iexdevs.com",
     orgAggregate: "IEXDevs",
     description:
-      "UT Austin student dev org shipping 4 live web apps, 3 Chrome extensions, and an npm package.",
+      "UT Austin student dev org shipping 4 live web apps, 3 Chrome extensions, and an npm package ([GitHub](https://github.com/IEXDevs)).",
   },
   {
     name: "bIDA",
     url: "https://bida.iexdevs.com",
     repo: "IEXDevs/bIDA",
     description:
-      "Degree audit and 4-year planner for UT Austin + Chrome extension (**500+ installs**, 49k courses, 255k grade distributions).",
+      "Degree audit and 4-year planner for UT Austin + [Chrome Extension](https://chromewebstore.google.com/detail/betterida-connector/djplfpbpcmgdpcpejkaldmhmlcmfnapg) (**500+ installs**) backed by [`ut-data`](https://github.com/IEXDevs/ut-data) (49k courses, 255k grade distributions).",
   },
   {
     name: "UTMAX",
     url: "https://utmax.tech",
     repo: "IEXDevs/UTMAX",
     description:
-      "Conflict-free UT schedule builder, Chrome extension (**1,000+ installs**), and `@iexdevs/utmax-mcp`.",
+      "Conflict-free UT schedule builder, [Chrome Extension](https://chromewebstore.google.com/detail/utmax/fdbaildkfgcbljnijofhbkgfdihnbico) (**1,000+ installs**), and [`@iexdevs/utmax-mcp`](https://www.npmjs.com/package/@iexdevs/utmax-mcp).",
   },
   {
     name: "UTMap",
@@ -54,14 +54,21 @@ const FEATURED_PROJECTS = [
     url: "https://betterquest.iexdevs.com",
     repo: "IEXDevs/BetterQuest",
     description:
-      "Read-only Chrome extension (**1,000+ installs**) and dashboard for UT Quest homework with calendar feeds.",
+      "Read-only [Chrome Extension](https://chromewebstore.google.com/detail/betterquest/haifocmambbdnmklhpjaclhehcmfhpoj) (**1,000+ installs**) and dashboard for UT Quest homework ([GitHub](https://github.com/IEXDevs/BetterQuest)).",
+  },
+  {
+    name: "Atomize",
+    url: "https://atomize0.iexdevs.com/status",
+    repo: "IEXDevs/atomize0",
+    description:
+      "Centralized analytics, edge telemetry, and 1-minute synthetic uptime data platform for all IEXDevs apps on Cloudflare Workers + D1.",
   },
   {
     name: "Astronom",
     url: "https://astronom.tech",
     repo: "IEXDevs/HACKTX26",
     description:
-      "Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2, HackTX 2026.",
+      "Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2, HackTX 2026 ([Devpost](https://devpost.com/software/astronom), [GitHub](https://github.com/IEXDevs/HACKTX26)).",
   },
   {
     name: "Maelstrom",

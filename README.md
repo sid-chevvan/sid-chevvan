@@ -50,12 +50,13 @@ UT Austin '30 // Stats & Data Science // President @ [IEXDevs](https://iexdevs.c
 <!-- PROJECTS:START -->
 | Project | Description | Contributions |
 | :--- | :--- | :--- |
-| **[IEXDevs](https://iexdevs.com)** | UT Austin student dev org shipping 4 live web apps, 3 Chrome extensions, and an npm package. | `9.95M lines // 368 PRs // 1,554 commits` |
-| **[bIDA](https://bida.iexdevs.com)** | Degree audit and 4-year planner for UT Austin + Chrome extension (**500+ installs**, 49k courses, 255k grade distributions). | `3.42M lines // 67 PRs // 184 commits` |
-| **[UTMAX](https://utmax.tech)** | Conflict-free UT schedule builder, Chrome extension (**1,000+ installs**), and `@iexdevs/utmax-mcp`. | `704k lines // 45 PRs // 445 commits` |
+| **[IEXDevs](https://iexdevs.com)** | UT Austin student dev org shipping 4 live web apps, 3 Chrome extensions, and an npm package ([GitHub](https://github.com/IEXDevs)). | `9.95M lines // 368 PRs // 1,554 commits` |
+| **[bIDA](https://bida.iexdevs.com)** | Degree audit and 4-year planner for UT Austin + [Chrome Extension](https://chromewebstore.google.com/detail/betterida-connector/djplfpbpcmgdpcpejkaldmhmlcmfnapg) (**500+ installs**) backed by [`ut-data`](https://github.com/IEXDevs/ut-data) (49k courses, 255k grade distributions). | `3.42M lines // 67 PRs // 184 commits` |
+| **[UTMAX](https://utmax.tech)** | Conflict-free UT schedule builder, [Chrome Extension](https://chromewebstore.google.com/detail/utmax/fdbaildkfgcbljnijofhbkgfdihnbico) (**1,000+ installs**), and [`@iexdevs/utmax-mcp`](https://www.npmjs.com/package/@iexdevs/utmax-mcp). | `704k lines // 45 PRs // 445 commits` |
 | **[UTMap](https://utmap.app)** | 2D/3D UT Austin campus map with live 15s bus tracking across 173 buildings and 2,324 stops. | `1.13M lines // 38 PRs // 218 commits` |
-| **[BetterQuest](https://betterquest.iexdevs.com)** | Read-only Chrome extension (**1,000+ installs**) and dashboard for UT Quest homework with calendar feeds. | `67.2k lines // 8 PRs // 90 commits` |
-| **[Astronom](https://astronom.tech)** | Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2, HackTX 2026. | `40.1k lines // 3 PRs // 16 commits` |
+| **[BetterQuest](https://betterquest.iexdevs.com)** | Read-only [Chrome Extension](https://chromewebstore.google.com/detail/betterquest/haifocmambbdnmklhpjaclhehcmfhpoj) (**1,000+ installs**) and dashboard for UT Quest homework ([GitHub](https://github.com/IEXDevs/BetterQuest)). | `67.2k lines // 8 PRs // 90 commits` |
+| **[Atomize](https://atomize0.iexdevs.com/status)** | Centralized analytics, edge telemetry, and 1-minute synthetic uptime data platform for all IEXDevs apps on Cloudflare Workers + D1. | `21.3k lines // 0 PRs // 24 commits` |
+| **[Astronom](https://astronom.tech)** | Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2, HackTX 2026 ([Devpost](https://devpost.com/software/astronom), [GitHub](https://github.com/IEXDevs/HACKTX26)). | `40.1k lines // 3 PRs // 16 commits` |
 | **[Maelstrom](https://devpost.com/software/maelstrom)** | Budget-aware Solana AI agent platform with permissioned USDC spend and voice workflows (UBC 2026). | `172k lines // 177 PRs // 433 commits` |
 <!-- PROJECTS:END -->
 
