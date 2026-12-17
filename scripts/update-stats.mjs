@@ -72,6 +72,69 @@ function esc(str) {
     .replaceAll('"', "&quot;");
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function fmtShortDate(iso, includeYear = false) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return includeYear ? `${MONTHS[m - 1]} ${d}, ${y}` : `${MONTHS[m - 1]} ${d}`;
+}
+
+function computeStreaks(allDays) {
+  const byDate = new Map();
+  for (const d of allDays) {
+    byDate.set(d.date, Math.max(byDate.get(d.date) || 0, d.contributionCount));
+  }
+  const sorted = [...byDate.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([date, count]) => ({ date, count }));
+
+  const firstContrib = sorted.find((d) => d.count > 0)?.date || sorted[0]?.date || "";
+
+  let longest = 0;
+  let longestStart = "";
+  let longestEnd = "";
+  let run = 0;
+  let runStart = "";
+
+  for (const day of sorted) {
+    if (day.count > 0) {
+      if (run === 0) runStart = day.date;
+      run++;
+      if (run > longest) {
+        longest = run;
+        longestStart = runStart;
+        longestEnd = day.date;
+      }
+    } else {
+      run = 0;
+    }
+  }
+
+  // Current streak: walk backwards from today (allowing today to be 0 if yesterday > 0)
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const upToToday = sorted.filter((d) => d.date <= todayIso);
+  let idx = upToToday.length - 1;
+  if (idx >= 0 && upToToday[idx].count === 0) {
+    idx--;
+  }
+  let current = 0;
+  let currentEnd = idx >= 0 ? upToToday[idx].date : "";
+  let currentStart = currentEnd;
+  while (idx >= 0 && upToToday[idx].count > 0) {
+    current++;
+    currentStart = upToToday[idx].date;
+    idx--;
+  }
+
+  return {
+    firstContribDate: firstContrib,
+    currentStreak: current,
+    currentRange: current > 0 ? `${fmtShortDate(currentStart)} - ${fmtShortDate(currentEnd)}` : "None",
+    longestStreak: longest,
+    longestRange: longest > 0 ? `${fmtShortDate(longestStart)} - ${fmtShortDate(longestEnd)}` : "None",
+  };
+}
+
 async function collectStats() {
   const baseData = await graphql(`
     {
@@ -121,6 +184,7 @@ async function collectStats() {
   let totalContributions = 0;
   let totalCommits = 0;
   let totalReviews = 0;
+  const allDays = [];
 
   for (let year = startYear; year <= currentYear; year++) {
     const from = `${year}-01-01T00:00:00Z`;
@@ -133,7 +197,15 @@ async function collectStats() {
             totalCommitContributions
             restrictedContributionsCount
             totalPullRequestReviewContributions
-            contributionCalendar { totalContributions }
+            contributionCalendar {
+              totalContributions
+              weeks {
+                contributionDays {
+                  date
+                  contributionCount
+                }
+              }
+            }
           }
         }
       }
@@ -144,13 +216,19 @@ async function collectStats() {
     totalContributions += c.contributionCalendar.totalContributions;
     totalCommits += c.totalCommitContributions + c.restrictedContributionsCount;
     totalReviews += c.totalPullRequestReviewContributions;
+    for (const w of c.contributionCalendar.weeks) {
+      for (const d of w.contributionDays) {
+        allDays.push(d);
+      }
+    }
   }
 
-  // Monthly buckets for last 12 months
+  const streaks = computeStreaks(allDays);
+
   const monthBuckets = new Map();
   for (const week of viewer.contributionsCollection.contributionCalendar.weeks) {
     for (const day of week.contributionDays) {
-      const ym = day.date.slice(0, 7); // YYYY-MM
+      const ym = day.date.slice(0, 7);
       monthBuckets.set(ym, (monthBuckets.get(ym) || 0) + day.contributionCount);
     }
   }
@@ -250,6 +328,7 @@ async function collectStats() {
     totalRepos: repos.length,
     linesAdded,
     linesDeleted,
+    streaks,
     monthlySeries,
     languages: sortedLangs.map((l) => ({
       ...l,
@@ -306,7 +385,7 @@ function renderLanguagesSvg(s) {
   const segments = s.languages
     .map((l) => {
       const w = Math.max(4, (l.pct / totalShownPct) * barWidth);
-      const seg = `<rect x="${cursor.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="12" fill="${esc(l.color)}"/>`;
+      const seg = `<rect x="${cursor.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="14" fill="${esc(l.color)}"/>`;
       cursor += w;
       return seg;
     })
@@ -316,14 +395,14 @@ function renderLanguagesSvg(s) {
     .map((l, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      const x = col === 0 ? 20 : 232;
-      const y = 96 + row * 34;
+      const x = col === 0 ? 20 : 230;
+      const y = 84 + row * 38;
       return `
   <g transform="translate(${x}, ${y})">
-    <rect x="0" y="0" width="196" height="26" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
-    <rect x="8" y="8" width="10" height="10" rx="2" fill="${esc(l.color)}"/>
-    <text x="25" y="17" font-size="12" font-weight="600" fill="#f8fafc">${esc(l.name)}</text>
-    <text x="186" y="17" font-size="11.5" font-weight="600" fill="#cbd5e1" text-anchor="end">${l.pct.toFixed(1)}%</text>
+    <rect x="0" y="0" width="198" height="30" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="10" y="10" width="10" height="10" rx="2" fill="${esc(l.color)}"/>
+    <text x="28" y="19.5" font-size="12" font-weight="600" fill="#f8fafc">${esc(l.name)}</text>
+    <text x="188" y="19.5" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="end">${l.pct.toFixed(1)}%</text>
   </g>`;
     })
     .join("");
@@ -336,13 +415,53 @@ function renderLanguagesSvg(s) {
   <text x="20" y="32" font-size="14" font-weight="700" fill="#f8fafc" letter-spacing="0.2">Top Languages</text>
   <defs>
     <clipPath id="lang-bar-clip">
-      <rect x="0" y="0" width="${barWidth}" height="12" rx="4"/>
+      <rect x="0" y="0" width="${barWidth}" height="14" rx="4"/>
     </clipPath>
   </defs>
-  <g transform="translate(20, 56)" clip-path="url(#lang-bar-clip)">
-    <rect x="0" y="0" width="${barWidth}" height="12" fill="#161b22"/>
+  <g transform="translate(20, 54)" clip-path="url(#lang-bar-clip)">
+    <rect x="0" y="0" width="${barWidth}" height="14" fill="#161b22"/>
     ${segments}
   </g>${legend}
+</svg>
+`;
+}
+
+function renderStreakSvg(s) {
+  const { firstContribDate, currentStreak, currentRange, longestStreak, longestRange } = s.streaks;
+  const sinceLabel = firstContribDate ? `${fmtShortDate(firstContribDate, true)} - Present` : "All time";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="448" height="214" viewBox="0 0 448 214" fill="none">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  </style>
+  <defs>
+    <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="447" height="213" rx="6" fill="#0d1117" stroke="#30363d"/>
+
+  <line x1="149" y1="30" x2="149" y2="184" stroke="#21262d" stroke-width="1"/>
+  <line x1="299" y1="30" x2="299" y2="184" stroke="#21262d" stroke-width="1"/>
+
+  <!-- Left: Total Contributions -->
+  <text x="74.5" y="96" font-size="28" font-weight="700" fill="#f8fafc" text-anchor="middle">${esc(fmtInt(s.totalContributions))}</text>
+  <text x="74.5" y="124" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="middle">Total Contributions</text>
+  <text x="74.5" y="146" font-size="10.5" fill="#94a3b8" text-anchor="middle">${esc(sinceLabel)}</text>
+
+  <!-- Center: Current Streak -->
+  <circle cx="224" cy="84" r="38" stroke="#1e293b" stroke-width="5" fill="#161b22"/>
+  <circle cx="224" cy="84" r="38" stroke="url(#ring-grad)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <text x="224" y="94" font-size="28" font-weight="800" fill="#f8fafc" text-anchor="middle">${esc(String(currentStreak))}</text>
+  <text x="224" y="146" font-size="12.5" font-weight="700" fill="#a78bfa" text-anchor="middle">Current Streak</text>
+  <text x="224" y="166" font-size="10.5" fill="#94a3b8" text-anchor="middle">${esc(currentRange)}</text>
+
+  <!-- Right: Longest Streak -->
+  <text x="373.5" y="96" font-size="28" font-weight="700" fill="#f8fafc" text-anchor="middle">${esc(String(longestStreak))}</text>
+  <text x="373.5" y="124" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="middle">Longest Streak</text>
+  <text x="373.5" y="146" font-size="10.5" fill="#94a3b8" text-anchor="middle">${esc(longestRange)}</text>
 </svg>
 `;
 }
@@ -351,7 +470,7 @@ function renderActivitySvg(s) {
   const data = s.monthlySeries || [];
   const padL = 22;
   const padR = 40;
-  const padT = 50;
+  const padT = 52;
   const padB = 32;
   const chartW = 448 - padL - padR;
   const chartH = 214 - padT - padB;
@@ -359,14 +478,14 @@ function renderActivitySvg(s) {
   const rawMax = Math.max(...data.map((d) => d.count), 10);
   const step = rawMax <= 100 ? 25 : rawMax <= 400 ? 100 : 200;
   const yMax = Math.ceil(rawMax / step) * step;
+  const baseY = padT + chartH;
 
   const pts = data.map((d, i) => {
     const x = padL + (data.length > 1 ? (i / (data.length - 1)) * chartW : chartW / 2);
-    const y = padT + chartH - (d.count / yMax) * chartH;
+    const y = Math.min(baseY, padT + chartH - (d.count / yMax) * chartH);
     return { x, y, ...d };
   });
 
-  // Smooth monotone-ish cubic path
   let lineD = "";
   if (pts.length > 0) {
     lineD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -377,7 +496,6 @@ function renderActivitySvg(s) {
       lineD += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
     }
   }
-  const baseY = padT + chartH;
   const areaD =
     pts.length > 0
       ? `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`
@@ -428,6 +546,7 @@ function renderActivitySvg(s) {
   </defs>
   <rect x="0.5" y="0.5" width="447" height="213" rx="6" fill="#0d1117" stroke="#30363d"/>
   <text x="20" y="32" font-size="14" font-weight="700" fill="#f8fafc" letter-spacing="0.2">Contributions (Last 12 Months)</text>
+  <text x="428" y="32" font-size="10.5" fill="#94a3b8" text-anchor="end">Peak: ${esc(fmtInt(rawMax))}/mo</text>
   ${gridLines.join("\n  ")}
   <path d="${areaD}" fill="url(#area-grad)"/>
   <path d="${lineD}" stroke="url(#line-grad)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
@@ -445,8 +564,9 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "stats.svg"), renderStatsSvg(stats), "utf8");
   fs.writeFileSync(path.join(outDir, "languages.svg"), renderLanguagesSvg(stats), "utf8");
+  fs.writeFileSync(path.join(outDir, "streak.svg"), renderStreakSvg(stats), "utf8");
   fs.writeFileSync(path.join(outDir, "activity.svg"), renderActivitySvg(stats), "utf8");
-  console.log("Wrote assets/stats.svg, assets/languages.svg, and assets/activity.svg");
+  console.log("Wrote assets/stats.svg, assets/languages.svg, assets/streak.svg, and assets/activity.svg");
 }
 
 main().catch((err) => {

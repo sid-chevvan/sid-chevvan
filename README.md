@@ -4,10 +4,10 @@
 
 UT Austin '30 // Stats & Data Science // President @ [IEXDevs](https://iexdevs.com)
 
-<a href="https://sidchevvan.com"><img src="https://img.shields.io/badge/sidchevvan.com-161b22?style=flat-square&logo=aboutdotme&logoColor=f8fafc" alt="Website"/></a>
+<a href="https://sidchevvan.com"><img src="https://img.shields.io/badge/sidchevvan.com-161b22?style=flat-square&logo=googlechrome&logoColor=f8fafc" alt="Website"/></a>
 <a href="https://iexdevs.com"><img src="https://img.shields.io/badge/IEXDevs-4f46e5?style=flat-square&logo=github&logoColor=ffffff" alt="IEXDevs"/></a>
 <a href="https://x.com/sidchevvan"><img src="https://img.shields.io/badge/@sidchevvan-161b22?style=flat-square&logo=x&logoColor=f8fafc" alt="X"/></a>
-<a href="https://www.linkedin.com/in/sid-chevvan/"><img src="https://img.shields.io/badge/LinkedIn-161b22?style=flat-square&logo=linkedin&logoColor=60a5fa" alt="LinkedIn"/></a>
+<a href="https://www.linkedin.com/in/sid-chevvan/"><img src="https://img.shields.io/badge/LinkedIn-161b22?style=flat-square&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzYwYTVmYSI+PHBhdGggZD0iTTIwLjQ0NyAyMC40NTJoLTMuNTU0di01LjU2OWMwLTEuMzI4LS4wMjctMy4wMzctMS44NTItMy4wMzctMS44NTMgMC0yLjEzNiAxLjQ0NS0yLjEzNiAyLjkzOXY1LjY2N0g5LjM1MVY5aDMuNDE0djEuNTYxaC4wNDZjLjQ3Ny0uOSAxLjYzNy0xLjg1IDMuMzctMS44NSAzLjYwMSAwIDQuMjY3IDIuMzcgNC4yNjcgNS40NTV2Ni4yODZ6TTUuMzM3IDcuNDMzYTIuMDYyIDIuMDYyIDAgMCAxLTIuMDYzLTIuMDY1IDIuMDY0IDIuMDY0IDAgMSAxIDIuMDYzIDIuMDY1em0xLjc4MiAxMy4wMTlIMy41NTVWOWgzLjU2NHYxMS40NTJ6TTIyLjIyNSAwSDEuNzcxQy43OTIgMCAwIC43NzQgMCAxLjcyOXYyMC41NDJDMCAyMy4yMjcuNzkyIDI0IDEuNzcxIDI0aDIwLjQ1MUMyMy4yIDI0IDI0IDIzLjIyNyAyNCAyMi4yNzFWMS43MjlDMjQgLjc3NCAyMy4yIDAgMjIuMjIyIDBoLjAwM3oiLz48L3N2Zz4=" alt="LinkedIn"/></a>
 <a href="mailto:sid@sidchevvan.com"><img src="https://img.shields.io/badge/sid%40sidchevvan.com-161b22?style=flat-square&logo=gmail&logoColor=a78bfa" alt="Email"/></a>
 <img src="https://komarev.com/ghpvc/?username=sid-chevvan&label=VIEWS&color=6366f1&style=flat-square" alt="Profile Views"/>
 
@@ -21,7 +21,7 @@ UT Austin '30 // Stats & Data Science // President @ [IEXDevs](https://iexdevs.c
 </div>
 
 <div align="center">
-  <img src="https://streak-stats.demolab.com?user=sid-chevvan&background=0D1117&border=30363D&stroke=30363D&ring=6366F1&fire=A78BFA&currStreakNum=F8FAFC&sideNums=F8FAFC&currStreakLabel=CBD5E1&sideLabels=CBD5E1&dates=94A3B8&border_radius=6&card_width=448&card_height=214" alt="GitHub Streak" width="49.2%" />
+  <img src="./assets/streak.svg" alt="GitHub Streak" width="49.2%" />
   <img src="./assets/activity.svg" alt="Contributions (Last 12 Months)" width="49.2%" />
 </div>
 
@@ -50,12 +50,12 @@ UT Austin '30 // Stats & Data Science // President @ [IEXDevs](https://iexdevs.c
 | Project | Description | Stack |
 | :--- | :--- | :--- |
 | **[IEXDevs](https://iexdevs.com)** | UT Austin student dev org shipping 4 live web apps, 3 Chrome extensions, and an npm package. | TypeScript, Next.js, Cloudflare |
-| **[bIDA](https://bida.iexdevs.com)** | Degree audit and 4-year planner for UT Austin + Chrome extension backed by `ut-data` (49k courses, 255k grade distributions). | Next.js, React, Cloudflare Workers |
+| **[bIDA](https://bida.iexdevs.com)** | Degree audit and 4-year planner for UT Austin + Chrome extension (49k courses, 255k grade distributions). | Next.js, React, Workers |
 | **[UTMAX](https://utmax.tech)** | Conflict-free UT schedule builder, registration Chrome extension, and `@iexdevs/utmax-mcp`. | TypeScript, Next.js, Supabase |
-| **[UTMap](https://utmap.app)** | 2D/3D UT Austin campus map with live 15s bus tracking across 173 buildings and 2,324 stops. | TypeScript, MapLibre, Cloudflare |
+| **[UTMap](https://utmap.app)** | 2D/3D UT Austin campus map with live 15s bus tracking across 173 buildings and 2,324 stops. | TypeScript, MapLibre, Workers |
 | **[BetterQuest](https://betterquest.iexdevs.com)** | Read-only Chrome extension and dashboard for UT Quest homework with calendar feeds and bookmarks. | TypeScript, Chrome MV3 |
-| **[Astronom](https://astronom.tech)** | Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2 at HackTX 2026. | TypeScript, AI Agents |
-| **[Maelstrom](https://devpost.com/software/maelstrom)** | Budget-aware Solana AI agent platform with permissioned USDC spend and voice workflows (UBC 2026). | Next.js, Cloudflare DO, Solana |
+| **[Astronom](https://astronom.tech)** | Multi-agent workspace with isolated sandboxes, budget caps, and audit logs. 2nd Place NMC2, HackTX 2026. | TypeScript, AI Agents |
+| **[Maelstrom](https://devpost.com/software/maelstrom)** | Budget-aware Solana AI agent platform with permissioned USDC spend and voice workflows (UBC 2026). | Next.js, Durable Objects, Solana |
 
 <br/>
 
